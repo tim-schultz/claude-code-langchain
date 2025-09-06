@@ -6,7 +6,7 @@ A LangChain wrapper for Claude Code SDK that provides:
 - Factory functions for easy model creation
 """
 
-from .chat_model import ChatClaudeCode, StructuredClaudeCode, get_claude_code_model
+from .chat_model import ChatClaudeCode, StructuredClaudeCode, get_claude_code_model, CLAUDE_SDK_AVAILABLE
 from .exceptions import ClaudeCodeError
 
 __version__ = "0.1.0"
@@ -15,4 +15,5 @@ __all__ = [
     "StructuredClaudeCode", 
     "get_claude_code_model",
     "ClaudeCodeError",
+    "CLAUDE_SDK_AVAILABLE",
 ]

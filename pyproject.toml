@@ -3,7 +3,7 @@ name = "claude-code-langchain"
 version = "0.1.0"
 description = "LangChain integration for Claude Code SDK - chat models and structured output"
 authors = [{ name = "Tim Schultz", email = "tim@example.com" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 readme = "README.md"
 license = { text = "MIT" }
 keywords = ["claude", "langchain", "ai", "claude-code", "structured-output"]

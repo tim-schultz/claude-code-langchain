@@ -30,6 +30,26 @@ except ImportError:
 logger = logging.getLogger(__name__)
 
 
+def _run_async(coro):
+    """Run async coroutine, handling both sync and async contexts."""
+    try:
+        # Try to get the current event loop
+        loop = asyncio.get_running_loop()
+        # If we're in an async context, run in a thread pool to avoid nested event loops
+        import concurrent.futures
+        import threading
+        
+        def run_in_thread():
+            return asyncio.run(coro)
+        
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            future = executor.submit(run_in_thread)
+            return future.result()
+    except RuntimeError:
+        # No event loop running, safe to use asyncio.run()
+        return asyncio.run(coro)
+
+
 class ChatClaudeCode(BaseChatModel):
     """LangChain-compatible wrapper for Claude Code using Claude Code SDK.
     
@@ -75,7 +95,7 @@ class ChatClaudeCode(BaseChatModel):
         prompt = self._messages_to_prompt(messages)
         
         # Execute Claude SDK
-        response_text = asyncio.run(self._execute_claude_sdk(prompt, **kwargs))
+        response_text = _run_async(self._execute_claude_sdk(prompt, **kwargs))
         
         # Create AIMessage with the result
         message = AIMessage(content=response_text)
@@ -226,7 +246,7 @@ Required JSON Schema:
 Your response must be valid JSON that starts with {{ and ends with }}."""
         
         # Get response from Claude SDK
-        response = asyncio.run(self.base_model._execute_claude_sdk(structured_prompt))
+        response = _run_async(self.base_model._execute_claude_sdk(structured_prompt))
         
         # Parse JSON response
         try:
